@@ -1,5 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:student_managemnt/provider/auth_provider.dart';
 import 'package:student_managemnt/provider/student_provider.dart';
 import 'package:student_managemnt/screen/add_details_screen.dart';
 
@@ -8,6 +10,19 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    //logogt
+    Future<void> logout() async {
+      try {
+        await ref.read(authServiceProvider).logout();
+      } on FirebaseAuthException catch (e) {
+        // ignore: use_build_context_synchronously
+        ScaffoldMessenger.of(
+          // ignore: use_build_context_synchronously
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message ?? "logout failed")));
+      }
+    }
+
     final student = ref.watch(studentProvider);
     return Scaffold(
       appBar: AppBar(
@@ -16,6 +31,15 @@ class HomeScreen extends ConsumerWidget {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            onPressed: () {
+              logout();
+            },
+            icon: Icon(Icons.logout),
+            tooltip: 'Logout',
+          ),
+        ],
       ),
 
       body: student.when(
