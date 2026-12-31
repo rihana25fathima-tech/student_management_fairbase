@@ -9,15 +9,16 @@ class StudentService {
   }
 
   //getstudent
-  Future<List<StudentModel>> getStudents() async {
-    final snpshot = await firestore.collection('students').get();
-    return snpshot.docs.map((e) {
-      return StudentModel.fromMap(e.data(), e.id);
-    }).toList();
+  Stream<List<StudentModel>>getstudent(){
+    return firestore.collection("students").snapshots().map((event) {
+      return event.docs.map((e) {
+        return StudentModel.fromMap(e.data(),e.id);
+      },).toList();
+    },);
   }
  //update
  Future<void>updateStudnet(StudentModel student)async{
-  await firestore.collection("students")
+  await firestore.collection("students")  
   .doc(student.id)
   .update(student.toMap());
  }
